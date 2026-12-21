@@ -14,6 +14,19 @@ security:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
             security: false
 
+        login:
+            pattern: ^/api/login
+            stateless: true
+            json_login:
+                check_path: api_login_check
+                success_handler: lexik_jwt_authentication.handler.authentication_success
+                failure_handler: lexik_jwt_authentication.handler.authentication_failure
+
+        api:
+            pattern: ^/api
+            stateless: true
+            jwt: ~
+
         main:
             lazy: true
             provider: app_user_provider
@@ -26,5 +39,7 @@ security:
                 # where to redirect after logout
                 target: app_home
 
-    access_control: 
+    access_control:
      - { path: ^/admin, roles: ROLE_ADMIN }
+     - { path: ^/api/(login_check|docs), roles: PUBLIC_ACCESS }
+     - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }

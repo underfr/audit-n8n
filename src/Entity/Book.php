@@ -2,38 +2,61 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
 use App\Repository\BookRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
+// Read-only for the n8n audit; `users` (reservations, personal data) is never exposed.
 #[ORM\Entity(repositoryClass: BookRepository::class)]
+#[ApiResource(
+    operations: [
+        new GetCollection(uriTemplate: '/books'),
+        new Get(uriTemplate: '/books/{id}', requirements: ['id' => '\d+']),
+    ],
+    outputFormats: ['json' => ['application/json']],
+    // Same keys on every book (cover: null instead of absent): a stable contract for n8n.
+    normalizationContext: ['groups' => ['book:read'], 'skip_null_values' => false],
+    // shortcut: whole catalogue in one response, enable pagination past ~1000 books
+    paginationEnabled: false,
+)]
 class Book
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['book:read', 'category:list'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 100)]
+    #[Groups(['book:read', 'category:list'])]
     private ?string $title = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups(['book:read', 'category:list'])]
     private ?string $resume = null;
 
     #[ORM\Column]
+    #[Groups(['book:read'])]
     private ?\DateTimeImmutable $publishAt = null;
 
     #[ORM\Column(length: 50)]
+    #[Groups(['book:read', 'category:list'])]
     private ?string $author = null;
 
     /**
      * @var Collection<int, Category>
      */
     #[ORM\ManyToMany(targetEntity: Category::class)]
+    #[Groups(['book:read', 'category:list'])]
     private Collection $categories;
 
     #[ORM\Column(length: 255, nullable: true)]
+    #[Groups(['book:read'])]
     private ?string $cover = null;
 
     /**

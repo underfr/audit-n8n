@@ -16,6 +16,17 @@ class CategoryRepository extends ServiceEntityRepository
         parent::__construct($registry, Category::class);
     }
 
+    /**
+     * @return Category[]
+     */
+    public function findAllCategoryOrderAlphabetical(string $order = 'ASC'): array
+    {
+        return $this->createQueryBuilder('c')
+            ->orderBy('c.name', 'DESC' === strtoupper($order) ? 'DESC' : 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
 //    /**
 //     * @return Category[] Returns an array of Category objects
 //     */
