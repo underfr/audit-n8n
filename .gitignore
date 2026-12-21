@@ -22,3 +22,7 @@
 ###> lexik/jwt-authentication-bundle ###
 /config/jwt/*.pem
 ###< lexik/jwt-authentication-bundle ###
+
+###> quality audit fixtures ###
+/public/uploads/images/audit-*.svg
+###< quality audit fixtures ###
