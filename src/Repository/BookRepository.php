@@ -87,6 +87,20 @@ class BookRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    /**
+     * @return Book[]
+     */
+    public function findBooksByCategoryId(int $id): array
+    {
+        return $this->createQueryBuilder('b')
+            ->innerJoin('b.categories', 'cats')
+            ->where('cats.id = :id')
+            ->setParameter('id', $id)
+            ->orderBy('b.id')
+            ->getQuery()
+            ->getResult();
+    }
+
     // Requêtes pour le Dashboard
 
     public function countBooks(): int

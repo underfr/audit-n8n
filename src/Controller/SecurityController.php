@@ -29,4 +29,10 @@ class SecurityController extends AbstractController
     {
         throw new \LogicException('This method can be blank - it will be intercepted by the logout key on your firewall.');
     }
+
+    #[Route(path: '/api/login_check', name: 'api_login_check', methods: ['POST'])]
+    public function apiLoginCheck(): void
+    {
+        throw new \LogicException('This method can be blank - it will be intercepted by the json_login key on the login firewall.');
+    }
 }
