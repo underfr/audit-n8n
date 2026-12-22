@@ -1,0 +1,24 @@
+# Tests de l'API Symfony Library du point de vue du compte n8n
+# Exécutés le 2026-12-21 16:16 CET depuis le poste, sur https://127.0.0.1:8000 (serveur local symfony serve).
+# Les jetons JWT sont masqués. Mot de passe : celui de src/Factory/UserFactory.php (données de test).
+
+## T-API-01 Connexion du compte technique n8n@library.test
+POST /api/login_check -> HTTP 200, réponse : {"token": "eyJ…(masqué)"}
+Contenu du jeton (payload) : {'roles': ['ROLE_USER'], 'username': 'n8n@library.test'} | durée de validité : 3600 s
+
+## T-API-02 Mauvais mot de passe
+POST /api/login_check -> HTTP 401, réponse : {"code":401,"message":"Invalid credentials."}
+
+## T-API-03 Lecture du catalogue sans jeton
+GET /api/books -> HTTP 401, réponse : {"code":401,"message":"JWT Token not found"}
+
+## T-API-04 Lecture du catalogue avec jeton
+GET /api/books -> HTTP 200, 11832 octets, 0.077188 s
+36 livres ; champs d un livre : ['id', 'title', 'resume', 'publishAt', 'author', 'categories', 'cover']
+
+## T-API-05 Écriture interdite au compte n8n (moindre privilège)
+POST /api/category -> HTTP 403, réponse : {"title":"An error occurred","detail":"Access Denied. The user doesn't have ROLE_ADMIN.","status":403,"type":"\/errors\/403","trace":[…] (trace de pile tronquée ici : elle contient les chemins des fichiers du poste, voir constat AUD-08)
+
+## T-API-06 Fichiers de couverture (règle Q02)
+HEAD /uploads/images/audit-dune.svg -> HTTP 200
+HEAD /uploads/images/dracula-couverture.jpg -> HTTP 404

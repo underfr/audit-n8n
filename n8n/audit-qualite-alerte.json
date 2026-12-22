@@ -1,0 +1,69 @@
+{
+  "name": "Audit qualité - alerte",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "90db537b-2da5-441d-b322-117e7a685501",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "fromEmail": "audit-qualite@library.test",
+        "toEmail": "tech@library.test",
+        "subject": "=[Audit qualité] ÉCHEC : {{ $json.workflow.name }}",
+        "emailFormat": "text",
+        "text": "=Le workflow « {{ $json.workflow.name }} » a échoué.\nNode en cause : {{ $json.execution.lastNodeExecuted }}\nErreur : {{ $json.execution.error.message }}\nExécution : {{ $json.execution.url }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "3e953dae-b797-4fb7-a048-266e5960e8dd",
+      "name": "Send an Email",
+      "webhookId": "58a75ca8-0e9f-4b71-b5d8-1ae17cfe2ccb",
+      "credentials": {
+        "smtp": {
+          "id": "spMA0tQ4bzOedyUB",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a1e0fb37-53d3-478d-a02d-a5203e36c344",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "id": "gHsrifXqleS3TPrB",
+  "tags": []
+}

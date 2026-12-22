@@ -1,0 +1,40 @@
+REPRODUCTION ISOLÉE DU 22/12/2026, DE 15 H 17 À 15 H 24
+Faite par script par Claude (assistant IA), à partir du dépôt public, commit 8a56f77.
+Environnement séparé : clone neuf, MySQL 8.4.13, n8n 3.6.8, Mailpit.
+Ports différents de la procédure, car ceux du poste étaient déjà pris : API 8100, n8n 5688, SMTP 11025.
+Aucun mot de passe ni jeton dans ce fichier.
+
+1. API SYMFONY (étape 1)
+composer install, database:create, migrations:migrate, load-fixtures audit --append,
+jwt:generate-keypair, tailwind:build, server:start : code 0 pour chaque commande.
+GET /api/books sans jeton : HTTP 401 {"code":401,"message":"JWT Token not found"}
+
+2. EXPORTS DANS LE DÉPÔT (étape 3)
+ls n8n : No such file or directory
+https://raw.githubusercontent.com/underfr/audit-n8n/main/n8n/audit-qualite.json : HTTP 404
+https://raw.githubusercontent.com/underfr/audit-n8n/main/n8n/audit-qualite-alerte.json : HTTP 404
+
+3. EXÉCUTION JUSTE APRÈS L'IMPORT, SANS CREDENTIAL
+Credential with ID "bDY35BtF82i6WALY" does not exist for type "httpCustomAuth".
+
+4. EXÉCUTION APRÈS LES ÉTAPES 4 ET 5
+Config 1 item, Se connecter 1, Lire le catalogue 36, Vérifier la couverture 36,
+Appliquer les règles 1, Construire le rapport 1, Joindre le CSV 1, Mailpit Local 1 : succès.
+nbLivres 36, nbSignales 16, nbConstats 19
+Q01 4, Q02 1, Q03 3, Q04 3, Q05 1, Q06 1, Q07 1, Q08 4, Q09 1
+Mail : [Audit qualité] 2026-12-22 : 19 constats sur 16 livres, à responsable@library.test
+HTML : 19 lignes. CSV : constats-2026-12-22.csv, UTF-8 avec BOM, 19 lignes et un en-tête.
+Holly et le Guide des nouveautés sont absents du rapport, comme prévu.
+
+5. TESTS EN PLUS, SUR DES COPIES DU WORKFLOW
+Planification réglée sur une minute au lieu du lundi à 8 h : 3 exécutions, 3 rapports reçus.
+API injoignable, planifié : 3 alertes à tech@library.test.
+  Node en cause : Se connecter. Erreur : The service refused the connection
+Mauvais mot de passe, planifié : 3 alertes.
+  Node en cause : Se connecter. Erreur : Authorization failed
+Une couverture sur 36 coupe la connexion : exécution en échec, aucun rapport, 1 alerte.
+  Node en cause : Vérifier la couverture. Erreur : The connection to the server was closed unexpectedly
+Une couverture existante répond 500 : succès, 36 / 16 / 19, l'erreur 500 n'est signalée nulle part.
+
+6. REQUÊTES HEAD D'UNE EXÉCUTION
+36 requêtes : 4 pour des livres sans couverture (réponse 404), 32 pour 30 images différentes.

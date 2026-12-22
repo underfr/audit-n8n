@@ -1,0 +1,429 @@
+{
+  "name": "Audit qualité du catalogue",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e79c48b5-9720-4985-81ce-8dcc2aa08e47",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.apiUrl }}/api/login_check",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "allowUnauthorizedCerts": true,
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        432,
+        0
+      ],
+      "id": "fb769e60-6987-4a04-a39a-a613c804bc73",
+      "name": "Se connecter",
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "bDY35BtF82i6WALY",
+          "name": "Custom Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "73eab690-c810-4d42-a436-e1afefd7ca71",
+              "name": "apiUrl",
+              "value": "https://host.docker.internal:8000",
+              "type": "string"
+            },
+            {
+              "id": "3d3a1310-2afb-42a8-8475-b55eeac86565",
+              "name": "resumeMin",
+              "value": 50,
+              "type": "number"
+            },
+            {
+              "id": "ffe4a2ac-e734-4299-8cda-3f713aadb6ef",
+              "name": "anneeMin",
+              "value": 1450,
+              "type": "number"
+            },
+            {
+              "id": "2678a26a-b38a-470e-b901-3a8b838e0751",
+              "name": "destinataire",
+              "value": "responsable@library.test",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        208,
+        0
+      ],
+      "id": "7bf47926-8d80-46b7-8ca9-8de5643e39f6",
+      "name": "Config"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Config').item.json.apiUrl }}/api/books",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.token }}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "allowUnauthorizedCerts": true,
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        656,
+        0
+      ],
+      "id": "24ced37d-8a80-4cd9-935f-024dde0471d4",
+      "name": "Lire le catalogue",
+      "retryOnFail": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "HEAD",
+        "url": "={{ $('Config').first().json.apiUrl }}/uploads/images/{{ encodeURIComponent($json.cover ?? '') }}",
+        "options": {
+          "allowUnauthorizedCerts": true,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        880,
+        0
+      ],
+      "id": "e17f2fe8-19fc-40f2-926d-faa30b00b0bb",
+      "name": "Vérifier la couverture"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Règles Q01 à Q09 du jeu de qualité. Sort UN seul item, même sans constat,\n// pour que la suite du workflow s'exécute toujours.\nconst cfg = $('Config').first().json;\nconst statuts = $input.all();\nconst livres = $('Lire le catalogue').all()\n  .map((it, i) => ({ ...it.json, statutCouverture: statuts[i]?.json.statusCode }))\n  .filter(l => l.id && 'title' in l);\nif (livres.length === 0) throw new Error('Catalogue vide ou invalide : aucun livre avec id et title');\n\nconst GRAVITE = { Q01: 'Moyenne', Q02: 'Basse', Q03: 'Haute', Q04: 'Moyenne', Q05: 'Basse', Q06: 'Haute', Q07: 'Moyenne', Q08: 'Haute', Q09: 'Haute' };\nconst RANG = { Haute: 0, Moyenne: 1, Basse: 2 };\nconst aujourdhui = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' }); // AAAA-MM-JJ\nconst vide = v => v === null || v === undefined || String(v).trim() === '';\nconst longueur = s => [...s].length; // en caractères, comme mb_strlen\nconst norm = s => String(s ?? '').replace(/’/g, \"'\").replace(/œ/g, 'oe').replace(/æ/g, 'ae')\n  .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase()\n  .replace(/[^a-z0-9 ]/g, ' ').replace(/\\s+/g, ' ').trim();\n\nconst constats = [];\nconst ajouter = (l, code, detail) => constats.push({ bookId: l.id, title: l.title, author: l.author, code, gravite: GRAVITE[code], detail });\n\nfor (const l of livres) {\n  const resume = String(l.resume ?? '');\n  const date = String(l.publishAt ?? '').slice(0, 10);\n  if (vide(l.cover)) ajouter(l, 'Q01', 'couverture absente');\n  else if (l.statutCouverture === 404) ajouter(l, 'Q02', `fichier ${l.cover} introuvable (404)`);\n  if (!l.categories?.length) ajouter(l, 'Q03', 'aucune catégorie');\n  if (longueur(resume.trim()) < cfg.resumeMin || /lorem|todo|à compléter/iu.test(resume)) ajouter(l, 'Q04', `résumé de ${longueur(resume.trim())} caractères ou marqué à compléter`);\n  if (longueur(resume) === 255) ajouter(l, 'Q05', 'résumé de 255 caractères, probablement tronqué');\n  if (date && date > aujourdhui) ajouter(l, 'Q06', `publié le ${date}, après aujourd'hui`);\n  if (date && Number(date.slice(0, 4)) < cfg.anneeMin) ajouter(l, 'Q07', `publié le ${date}, avant ${cfg.anneeMin}`);\n  if (vide(l.title) || vide(l.author)) ajouter(l, 'Q09', 'titre ou auteur vide');\n}\n\nconst groupes = {};\nfor (const l of livres) (groupes[norm(l.title) + '|' + norm(l.author)] ??= []).push(l);\nfor (const g of Object.values(groupes)) {\n  if (g.length > 1) for (const l of g) ajouter(l, 'Q08', `doublon possible de ${g.filter(x => x !== l).map(x => '#' + x.id).join(', ')}`);\n}\n\nconstats.sort((a, b) => RANG[a.gravite] - RANG[b.gravite] || a.bookId - b.bookId || a.code.localeCompare(b.code));\nconst parRegle = Object.fromEntries(Object.keys(GRAVITE).map(c => [c, constats.filter(x => x.code === c).length]));\n\nreturn [{ json: {\n  date: aujourdhui,\n  nbLivres: livres.length,\n  nbSignales: new Set(constats.map(c => c.bookId)).size,\n  nbConstats: constats.length,\n  parRegle,\n  constats,\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1104,
+        0
+      ],
+      "id": "b24a41eb-b687-431b-b49b-ffab08bdd3cd",
+      "name": "Appliquer les règles"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Sujet, corps HTML et CSV du rapport, à partir de la sortie de « Appliquer les règles ».\nconst r = $input.first().json;\nconst LIBELLE = { Q01: 'Couverture manquante', Q02: 'Couverture introuvable', Q03: 'Sans catégorie', Q04: 'Résumé incomplet', Q05: 'Résumé tronqué', Q06: 'Date future', Q07: 'Date improbable', Q08: 'Doublon potentiel', Q09: 'Champ obligatoire vide' };\nconst COULEUR = { Haute: '#b42318', Moyenne: '#b54708', Basse: '#475467' };\n// Les titres viennent du catalogue : on échappe le HTML, et on neutralise les formules pour Excel.\nconst esc = s => String(s ?? '').replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst cellule = s => { const v = String(s ?? ''); return '\"' + (/^[=+\\-@\\t\\r]/.test(v) ? \"'\" + v : v).replace(/\"/g, '\"\"') + '\"'; };\n\nconst sujet = r.nbConstats === 0\n  ? `[Audit qualité] ${r.date} : aucun constat sur ${r.nbLivres} livres`\n  : `[Audit qualité] ${r.date} : ${r.nbConstats} constats sur ${r.nbSignales} livres`;\n\nconst parRegle = Object.entries(r.parRegle).filter(([, n]) => n > 0).map(([c, n]) => `${c} ${LIBELLE[c]} : ${n}`).join(' · ');\nconst lignes = r.constats.map(c => `<tr style=\"border-top:1px solid #eaecf0\"><td style=\"color:${COULEUR[c.gravite]};font-weight:600\">${c.gravite}</td><td>${c.code}</td><td>#${c.bookId}</td><td>${esc(c.title)}</td><td>${esc(c.author)}</td><td>${esc(c.detail)}</td></tr>`).join('');\n\nconst html = `<div style=\"font-family:sans-serif;font-size:14px\">`\n  + `<p>Audit qualité du catalogue du ${r.date} : <b>${r.nbLivres}</b> livres contrôlés, <b>${r.nbSignales}</b> signalés, <b>${r.nbConstats}</b> constats.</p>`\n  + (r.nbConstats === 0\n    ? '<p>Aucune anomalie détectée.</p>'\n    : `<p>${esc(parRegle)}</p><table cellpadding=\"6\" style=\"border-collapse:collapse;font-size:13px\"><tr style=\"background:#f2f4f7;text-align:left\"><th>Gravité</th><th>Règle</th><th>Livre</th><th>Titre</th><th>Auteur</th><th>Détail</th></tr>${lignes}</table>`)\n  + `<p style=\"color:#667085;font-size:12px\">Exécution n8n n° ${$execution.id}. Détail en pièce jointe (CSV).</p></div>`;\n\nconst csv = ['gravite;regle;livre;titre;auteur;detail',\n  ...r.constats.map(c => [c.gravite, c.code, c.bookId, c.title, c.author, c.detail].map(cellule).join(';'))].join('\\r\\n');\n\nreturn [{ json: { sujet, html, csv, date: r.date } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        0
+      ],
+      "id": "c47f9d61-f22b-455a-b483-da0954fe8bcb",
+      "name": "Construire le rapport"
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "csv",
+        "options": {
+          "addBOM": true,
+          "encoding": "utf8",
+          "fileName": "=constats-{{ $json.date }}.csv"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        1776,
+        0
+      ],
+      "id": "da1f091f-a4d1-44e2-ab2c-8ad199633f2a",
+      "name": "Joindre le CSV"
+    },
+    {
+      "parameters": {
+        "fromEmail": "audit-qualite@library.test",
+        "toEmail": "={{ $('Config').first().json.destinataire }}",
+        "subject": "={{ $('Construire le rapport').first().json.sujet }}",
+        "html": "={{ $('Construire le rapport').first().json.html }}",
+        "options": {
+          "appendAttribution": false,
+          "fileAttachments": "data"
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1968,
+        0
+      ],
+      "id": "1e6d3451-e948-4a4f-9c40-2a5e07d225a5",
+      "name": "Mailpit Local",
+      "webhookId": "c7e1d79a-87eb-4c83-8b48-cb1d5c91c154",
+      "credentials": {
+        "smtp": {
+          "id": "spMA0tQ4bzOedyUB",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        176
+      ],
+      "id": "a77bfdfb-a179-496d-9ddf-4ae656b81131",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "87134963-010c-48cd-beda-7fb3b32fd2a1",
+              "leftValue": "={{ $json.nbConstats }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1328,
+        0
+      ],
+      "id": "de5c699c-367b-42c0-b0e5-8ab4e5d8a419",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "fromEmail": "audit-qualite@library.test",
+        "toEmail": "tech@library.test",
+        "subject": "Aucun constat",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1568,
+        256
+      ],
+      "id": "f1a14d19-2f7f-4229-94cf-badb08473d62",
+      "name": "Send an Email",
+      "webhookId": "36d08678-679f-4755-a24a-448dd411b956",
+      "credentials": {
+        "smtp": {
+          "id": "spMA0tQ4bzOedyUB",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Se connecter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Se connecter": {
+      "main": [
+        [
+          {
+            "node": "Lire le catalogue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire le catalogue": {
+      "main": [
+        [
+          {
+            "node": "Vérifier la couverture",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vérifier la couverture": {
+      "main": [
+        [
+          {
+            "node": "Appliquer les règles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Appliquer les règles": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Construire le rapport": {
+      "main": [
+        [
+          {
+            "node": "Joindre le CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Joindre le CSV": {
+      "main": [
+        [
+          {
+            "node": "Mailpit Local",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Construire le rapport",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "errorWorkflow": "gHsrifXqleS3TPrB"
+  },
+  "versionId": "49493e1f-d0da-4001-8242-7e0c3ac3f869",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "id": "NQZztWtlgGDgvpow",
+  "tags": []
+}
