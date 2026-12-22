@@ -1,4 +1,4 @@
-# Jeu de test — audit de la qualité des données
+# Jeu de test - audit de la qualité des données
 
 Catalogue réaliste de 36 livres pour le workflow n8n (scénario D). Le rapport attendu est connu d'avance : **16 livres avec constat, 20 livres propres, 19 constats**.
 

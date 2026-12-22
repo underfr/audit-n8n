@@ -1,0 +1,26 @@
+TESTS T-N8N-08 ET T-N8N-09, LE 22/12/2026
+Joués par script par Claude (assistant IA). Les livres sont construits pour le test.
+
+T-N8N-08, DÉCISION DU NODE If, DANS UN N8N 3.6.8 ISOLÉ
+n8n/audit-qualite.json importé dans un conteneur neuf, API factice, Mailpit séparé.
+Seuls apiUrl, les credentials et le workflow d'erreur (retiré) diffèrent de l'export.
+Nodes traversés, avec le nombre d'items en sortie (If : sortie vraie / sortie fausse).
+
+2 livres conformes : 0 constat, exécution réussie
+   Config 1, Se connecter 1, Lire le catalogue 2, Vérifier la couverture 2,
+   Appliquer les règles 1, If 0/1, Send an Email 1
+   mail reçu : « Aucun constat », à tech@library.test, sans pièce jointe ni texte
+1 livre sans catégorie : 1 constat, exécution réussie
+   Config 1, Se connecter 1, Lire le catalogue 1, Vérifier la couverture 1,
+   Appliquer les règles 1, If 1/0, Construire le rapport 1, Joindre le CSV 1, Mailpit Local 1
+   mail reçu : « [Audit qualité] 2026-12-22 : 1 constats sur 1 livres »,
+   à responsable@library.test, 1 pièce jointe
+
+Sur les vraies données, lu dans l'historique du n8n local : exécutions 44 et 45 du 22/12
+(9 h 09 et 11 h 46), If 1/0, 36 livres, 16 signalés, 19 constats, rapport envoyé.
+
+T-N8N-09, CATALOGUE VIDE, DANS UN BANC NODE.JS HORS DE N8N
+Le code exécuté est celui du node « Appliquer les règles » de n8n/audit-qualite.json.
+
+T-N8N-09 [{}] : Catalogue vide ou invalide : aucun livre avec id et title
+T-N8N-09 [] : Catalogue vide ou invalide : aucun livre avec id et title

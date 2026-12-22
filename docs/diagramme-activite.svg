@@ -1,0 +1,202 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1740" viewBox="0 0 1400 1740" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+<style>
+text{fill:#1f2a3d}
+.title{font-size:20px;font-weight:700} .subtitle{font-size:12.5px;fill:#4a5568}
+.lane{font-size:14px;font-weight:700}
+.t{font-size:13px;font-weight:700} .s{font-size:11px;fill:#4a5568}
+.g{font-size:12px} .gi{font-size:11.5px;font-style:italic;fill:#B42318} .ri{font-size:11.5px;font-style:italic}
+.n{font-size:11.5px;fill:#3d3420} .lg{font-size:11.5px} .lgt{font-size:12px;font-weight:700}
+.act{fill:#EEF3FA;stroke:#1f2a3d;stroke-width:1.4} .err{fill:#FDECEA;stroke:#B42318;stroke-width:1.4}
+.dec{fill:#fff;stroke:#1f2a3d;stroke-width:1.4}
+.edge{fill:none;stroke:#1f2a3d;stroke-width:1.4;marker-end:url(#arr)}
+.edge-err{fill:none;stroke:#B42318;stroke-width:1.6;marker-end:url(#arr-err)}
+.sig{fill:none;stroke:#B42318;stroke-width:1.3;stroke-dasharray:6 4;marker-end:url(#arr-err)}
+.region{fill:none;stroke:#B42318;stroke-width:1.3;stroke-dasharray:7 5}
+.exp{fill:none;stroke:#1f2a3d;stroke-width:1.2;stroke-dasharray:4 4}
+.note{fill:#FFF8E1;stroke:#8a7a4a;stroke-width:1} .anchor{fill:none;stroke:#8a7a4a;stroke-dasharray:3 3}
+</style>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#1f2a3d" stroke-width="1.6"/></marker>
+<marker id="arr-err" viewBox="0 0 10 10" refX="9.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#B42318" stroke-width="1.6"/></marker>
+</defs>
+<rect width="1400" height="1740" fill="#fff"/>
+<text class="title" x="20" y="38">Diagramme d'activité UML : audit de la qualité du catalogue (scénario D)</text>
+<text class="subtitle" x="20" y="58">Workflow n8n 3.6.8 et API Symfony Library</text>
+<rect x="20" y="70" width="1360" height="1560" fill="none" stroke="#1f2a3d" stroke-width="1.4"/>
+<rect x="20" y="70" width="310" height="42" fill="#E6ECF5" stroke="#1f2a3d" stroke-width="1.4"/>
+<line x1="20" y1="112" x2="20" y2="1630" stroke="#1f2a3d" stroke-width="1.4"/>
+<text class="lane" x="175.0" y="96" text-anchor="middle">API Symfony Library</text>
+<rect x="330" y="70" width="540" height="42" fill="#E6ECF5" stroke="#1f2a3d" stroke-width="1.4"/>
+<line x1="330" y1="112" x2="330" y2="1630" stroke="#1f2a3d" stroke-width="1.4"/>
+<text class="lane" x="600.0" y="96" text-anchor="middle">Workflow n8n « Audit qualité du catalogue »</text>
+<rect x="870" y="70" width="240" height="42" fill="#E6ECF5" stroke="#1f2a3d" stroke-width="1.4"/>
+<line x1="870" y1="112" x2="870" y2="1630" stroke="#1f2a3d" stroke-width="1.4"/>
+<text class="lane" x="990.0" y="96" text-anchor="middle">Serveur SMTP (Mailpit)</text>
+<rect x="1110" y="70" width="270" height="42" fill="#FBE4E1" stroke="#1f2a3d" stroke-width="1.4"/>
+<line x1="1110" y1="112" x2="1110" y2="1630" stroke="#1f2a3d" stroke-width="1.4"/>
+<text class="lane" x="1245.0" y="96" text-anchor="middle">Workflow n8n « alerte »</text>
+<polygon class="act" points="385,140 575,140 575,180 385,180 407,160.0"/>
+<text class="t" x="491.0" y="157.0" text-anchor="middle">Lancement manuel</text>
+<text class="s" x="491.0" y="173.0" text-anchor="middle">bouton Execute workflow</text>
+<path class="act" d="M708,145 H732 L708,175 H732 Z"/>
+<text class="g" x="742" y="157" text-anchor="start">Chaque lundi, 8 h</text>
+<text class="s" x="742" y="172" text-anchor="start">Schedule Trigger</text>
+<path class="edge" d="M480,180 V225 H586"/>
+<path class="edge" d="M720,175 V225 H614"/>
+<polygon class="dec" points="586,225 600,211 614,225 600,239"/>
+<path class="edge" d="M600,239 V262"/>
+<rect class="act" x="475" y="262" width="250" height="50" rx="14"/>
+<text class="t" x="600.0" y="284.0" text-anchor="middle">Lire la configuration</text>
+<text class="s" x="600.0" y="300.0" text-anchor="middle">node Config : URL, seuils, destinataire</text>
+<rect class="region" x="30" y="335" width="1070" height="1010" rx="18"/>
+<text class="gi" x="42" y="353" text-anchor="start">région interruptible</text>
+<path class="edge" d="M600,312 V355"/>
+<rect class="act" x="475" y="355" width="250" height="50" rx="14"/>
+<text class="t" x="600.0" y="377.0" text-anchor="middle">Demander un jeton</text>
+<text class="s" x="600.0" y="393.0" text-anchor="middle">POST /api/login_check</text>
+<path class="edge" d="M475,380 H175 V420"/>
+<rect class="act" x="47" y="420" width="256" height="50" rx="14"/>
+<text class="t" x="175.0" y="442.0" text-anchor="middle">Authentifier le compte n8n</text>
+<text class="s" x="175.0" y="458.0" text-anchor="middle">json_login → JWT (1 h, ROLE_USER)</text>
+<path class="edge" d="M303,445 H600 V485"/>
+<rect class="act" x="475" y="485" width="250" height="50" rx="14"/>
+<text class="t" x="600.0" y="507.0" text-anchor="middle">Lire le catalogue</text>
+<text class="s" x="600.0" y="523.0" text-anchor="middle">GET /api/books, Bearer, 3 essais</text>
+<path class="edge" d="M475,510 H175 V550"/>
+<rect class="act" x="47" y="550" width="256" height="50" rx="14"/>
+<text class="t" x="175.0" y="572.0" text-anchor="middle">Contrôler le jeton</text>
+<text class="s" x="175.0" y="588.0" text-anchor="middle">renvoie les 36 livres en JSON</text>
+<path class="edge" d="M303,575 H600 V619"/>
+<rect class="exp" x="40" y="625" width="730" height="180" rx="16"/>
+<text class="ri" x="52" y="643" text-anchor="start">«iterative» pour chaque livre</text>
+<rect class="dec" x="578" y="619" width="44" height="12"/>
+<line x1="589" y1="619" x2="589" y2="631" stroke="#1f2a3d" stroke-width="1.2"/>
+<line x1="600" y1="619" x2="600" y2="631" stroke="#1f2a3d" stroke-width="1.2"/>
+<line x1="611" y1="619" x2="611" y2="631" stroke="#1f2a3d" stroke-width="1.2"/>
+<path class="edge" d="M600,631 V655"/>
+<rect class="act" x="475" y="655" width="250" height="50" rx="14"/>
+<text class="t" x="600.0" y="677.0" text-anchor="middle">Demander la couverture</text>
+<text class="s" x="600.0" y="693.0" text-anchor="middle">HEAD /uploads/images/&lt;cover&gt;</text>
+<path class="edge" d="M475,680 H175 V722"/>
+<rect class="act" x="47" y="722" width="256" height="46" rx="14"/>
+<text class="t" x="175.0" y="742.0" text-anchor="middle">Servir le fichier</text>
+<text class="s" x="175.0" y="758.0" text-anchor="middle">200 s'il existe, 404 sinon</text>
+<path class="edge" d="M303,745 H600 V799"/>
+<rect class="dec" x="578" y="799" width="44" height="12"/>
+<line x1="589" y1="799" x2="589" y2="811" stroke="#1f2a3d" stroke-width="1.2"/>
+<line x1="600" y1="799" x2="600" y2="811" stroke="#1f2a3d" stroke-width="1.2"/>
+<line x1="611" y1="799" x2="611" y2="811" stroke="#1f2a3d" stroke-width="1.2"/>
+<path class="edge" d="M600,811 V830"/>
+<rect class="act" x="475" y="830" width="250" height="50" rx="14"/>
+<text class="t" x="600.0" y="852.0" text-anchor="middle">Appliquer les règles Q01 à Q09</text>
+<text class="s" x="600.0" y="868.0" text-anchor="middle">node Code : constats, nbConstats</text>
+<path class="edge" d="M600,880 V913"/>
+<polygon class="dec" points="578,935 600,913 622,935 600,957"/>
+<path class="edge" d="M578,935 H412 V1045"/>
+<text class="g" x="572" y="927" text-anchor="end">[catalogue vide ou invalide]</text>
+<path class="edge" d="M600,957 V990"/>
+<text class="g" x="608" y="978" text-anchor="start">[valide]</text>
+<rect class="err" x="345" y="1045" width="135" height="46" rx="14"/>
+<text class="t" x="412.5" y="1065.0" text-anchor="middle">Lever une erreur</text>
+<text class="s" x="412.5" y="1081.0" text-anchor="middle">dans le node Code</text>
+<polygon class="dec" points="578,1012 600,990 622,1012 600,1034"/>
+<text class="t" x="572" y="1008" text-anchor="end">Anomalies ?</text>
+<text class="s" x="572" y="1023" text-anchor="end">node If</text>
+<path class="edge" d="M600,1034 V1075"/>
+<text class="g" x="608" y="1058" text-anchor="start">[nbConstats &gt; 0]</text>
+<path class="edge" d="M622,1012 H785 V1075"/>
+<text class="g" x="630" y="1004" text-anchor="start">[nbConstats = 0]</text>
+<rect class="act" x="490" y="1075" width="220" height="50" rx="14"/>
+<text class="t" x="600.0" y="1097.0" text-anchor="middle">Construire le rapport</text>
+<text class="s" x="600.0" y="1113.0" text-anchor="middle">HTML échappé, CSV protégé</text>
+<rect class="act" x="720" y="1075" width="130" height="50" rx="14"/>
+<text class="t" x="785.0" y="1097.0" text-anchor="middle">Envoyer le mail</text>
+<text class="s" x="785.0" y="1113.0" text-anchor="middle">« aucun constat »</text>
+<path class="edge" d="M600,1125 V1145"/>
+<rect class="act" x="490" y="1145" width="220" height="50" rx="14"/>
+<text class="t" x="600.0" y="1167.0" text-anchor="middle">Joindre le CSV</text>
+<text class="s" x="600.0" y="1183.0" text-anchor="middle">constats-AAAA-MM-JJ.csv</text>
+<path class="edge" d="M600,1195 V1215"/>
+<rect class="act" x="490" y="1215" width="220" height="50" rx="14"/>
+<text class="t" x="600.0" y="1237.0" text-anchor="middle">Envoyer au responsable</text>
+<text class="s" x="600.0" y="1253.0" text-anchor="middle">rapport HTML + CSV</text>
+<path class="edge" d="M710,1240 H976"/>
+<path class="edge" d="M785,1125 V1175 H990 V1226"/>
+<polygon class="dec" points="976,1240 990,1226 1004,1240 990,1254"/>
+<path class="edge" d="M990,1254 V1275"/>
+<rect class="act" x="895" y="1275" width="190" height="50" rx="14"/>
+<text class="t" x="990.0" y="1297.0" text-anchor="middle">Accepter le mail</text>
+<text class="s" x="990.0" y="1313.0" text-anchor="middle">SMTP, port 1025</text>
+<path class="edge" d="M990,1325 V1373"/>
+<circle cx="990" cy="1385" r="12" fill="#fff" stroke="#1f2a3d" stroke-width="1.6"/><circle cx="990" cy="1385" r="7.0" fill="#1f2a3d"/>
+<text class="g" x="972" y="1389" text-anchor="end">Rapport remis</text>
+<path class="edge-err" d="M412,1091 V1322 L426,1336 L398,1344 L412,1358 V1413"/>
+<text class="gi" x="424" y="1386" text-anchor="start">interruption</text>
+<polygon class="dec" points="390,1435 412,1413 434,1435 412,1457"/>
+<path class="edge" d="M412,1457 V1498"/>
+<text class="g" x="422" y="1482" text-anchor="start">[exécution manuelle]</text>
+<circle cx="412" cy="1510" r="12" fill="#fff" stroke="#1f2a3d" stroke-width="1.6"/><circle cx="412" cy="1510" r="7.0" fill="#1f2a3d"/>
+<text class="s" x="412" y="1546" text-anchor="middle">erreur visible dans l'éditeur</text>
+<path class="edge" d="M434,1435 H600"/>
+<text class="g" x="440" y="1426" text-anchor="start">[exécution planifiée]</text>
+<polygon class="err" points="600,1413 760,1413 782,1435 760,1457 600,1457"/>
+<text class="t" x="683" y="1431" text-anchor="middle">Échec de l'audit</text>
+<text class="s" x="683" y="1447" text-anchor="middle">envoi du signal</text>
+<path class="edge" d="M690,1457 V1498"/>
+<circle cx="690" cy="1510" r="12" fill="#fff" stroke="#1f2a3d" stroke-width="1.6"/><circle cx="690" cy="1510" r="7.0" fill="#1f2a3d"/>
+<text class="s" x="690" y="1546" text-anchor="middle">exécution marquée en échec</text>
+<path class="sig" d="M782,1435 H1170"/>
+<text class="gi" x="990" y="1427" text-anchor="middle">Error Workflow</text>
+<polygon class="err" points="1150,1413 1345,1413 1345,1457 1150,1457 1172,1435.0"/>
+<text class="t" x="1258.5" y="1432.0" text-anchor="middle">Échec de l'audit</text>
+<text class="s" x="1258.5" y="1448.0" text-anchor="middle">node Error Trigger</text>
+<path class="edge" d="M1250,1457 V1485"/>
+<rect class="err" x="1130" y="1485" width="225" height="50" rx="14"/>
+<text class="t" x="1242.5" y="1507.0" text-anchor="middle">Prévenir l'équipe technique</text>
+<text class="s" x="1242.5" y="1523.0" text-anchor="middle">mail à tech@library.test</text>
+<path class="edge" d="M1130,1510 H1085"/>
+<rect class="act" x="895" y="1485" width="190" height="50" rx="14"/>
+<text class="t" x="990.0" y="1507.0" text-anchor="middle">Accepter le mail</text>
+<text class="s" x="990.0" y="1523.0" text-anchor="middle">même serveur SMTP</text>
+<path class="edge" d="M990,1535 V1578"/>
+<circle cx="990" cy="1590" r="12" fill="#fff" stroke="#1f2a3d" stroke-width="1.6"/><circle cx="990" cy="1590" r="7.0" fill="#1f2a3d"/>
+<text class="g" x="972" y="1594" text-anchor="end">Alerte remise</text>
+<path class="note" d="M40,1372 H306 L318,1384 V1462 H40 Z M306,1372 V1384 H318"/>
+<text class="n" x="50" y="1390">Région interruptible (pointillés rouges) :</text>
+<text class="n" x="50" y="1405">si un node échoue (API injoignable,</text>
+<text class="n" x="50" y="1420">401, délai dépassé, SMTP en panne),</text>
+<text class="n" x="50" y="1435">l'exécution s'arrête comme pour</text>
+<text class="n" x="50" y="1450">« Lever une erreur ».</text>
+<path class="anchor" d="M175,1372 V1345"/>
+<path class="note" d="M40,1487 H306 L318,1499 V1532 H40 Z M306,1487 V1499 H318"/>
+<text class="n" x="50" y="1505">Exécution manuelle : n8n ne lance</text>
+<text class="n" x="50" y="1520">jamais le workflow d'erreur.</text>
+<path class="anchor" d="M318,1510 H400"/>
+<path class="note" d="M1125,1255 H1353 L1365,1267 V1315 H1125 Z M1353,1255 V1267 H1365"/>
+<text class="n" x="1135" y="1273">Même serveur SMTP pour le rapport</text>
+<text class="n" x="1135" y="1288">et l'alerte : s'il tombe, aucun</text>
+<text class="n" x="1135" y="1303">des deux ne part (constat AUD-07).</text>
+<path class="anchor" d="M1125,1300 H1085"/>
+<path class="note" d="M1125,1560 H1353 L1365,1572 V1605 H1125 Z M1353,1560 V1572 H1365"/>
+<text class="n" x="1135" y="1578">Workflow séparé et publié, choisi dans</text>
+<text class="n" x="1135" y="1593">Settings → Error Workflow.</text>
+<path class="anchor" d="M1242,1560 V1535"/>
+<rect x="20" y="1645" width="1360" height="80" fill="#fafbfd" stroke="#c5cdd9"/>
+<text class="lgt" x="32" y="1664" text-anchor="start">Légende (notation UML 2)</text>
+<rect class="act" x="40" y="1676" width="40" height="20" rx="7"/>
+<text class="lg" x="92" y="1690" text-anchor="start">Action (un node n8n ou un traitement de l'API)</text>
+<polygon class="dec" points="390,1686 400,1676 410,1686 400,1696"/>
+<text class="lg" x="432" y="1690" text-anchor="start">Décision [condition] ou fusion</text>
+<polygon class="act" points="720,1676 760,1676 760,1696 720,1696 729,1686"/>
+<text class="lg" x="772" y="1690" text-anchor="start">Événement attendu (déclencheur)</text>
+<path class="act" d="M1072,1676 H1088 L1072,1696 H1088 Z"/>
+<text class="lg" x="1112" y="1690" text-anchor="start">Événement temporel (planification)</text>
+<polygon class="err" points="40,1702 71,1702 80,1712 71,1722 40,1722"/>
+<text class="lg" x="92" y="1716" text-anchor="start">Envoi d'un signal à un autre workflow</text>
+<circle cx="400" cy="1712" r="9" fill="#fff" stroke="#1f2a3d" stroke-width="1.6"/><circle cx="400" cy="1712" r="5.2" fill="#1f2a3d"/>
+<text class="lg" x="432" y="1716" text-anchor="start">Fin de l'activité</text>
+<rect class="region" x="720" y="1702" width="40" height="20" rx="6"/>
+<text class="lg" x="772" y="1716" text-anchor="start">Région interruptible ; zigzag rouge : interruption</text>
+<rect class="exp" x="1060" y="1702" width="40" height="20" rx="6"/>
+<text class="lg" x="1112" y="1716" text-anchor="start">Région d'expansion : une passe par livre</text>
+</svg>
